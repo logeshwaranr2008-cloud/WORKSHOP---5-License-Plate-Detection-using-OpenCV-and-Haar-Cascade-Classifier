@@ -35,28 +35,51 @@ To implement a License Plate Detection system using OpenCV and Haar Cascade Clas
 import cv2
 import matplotlib.pyplot as plt
 import urllib.request
-xml_path = r"C:\Users\syedf\OneDrive\Documents\DIPT\haarcascade_russian_plate_number.xml"
+import os
+
+# Download Haar Cascade XML file
+xml_path = "haarcascade_russian_plate_number.xml"
+
 url = "https://raw.githubusercontent.com/opencv/opencv/4.x/data/haarcascades/haarcascade_russian_plate_number.xml"
-urllib.request.urlretrieve(url, xml_path)
-img = cv2.imread(r"C:\Users\syedf\OneDrive\Documents\DIPT\car_plate.jpg")
+
+if not os.path.exists(xml_path):
+    urllib.request.urlretrieve(url, xml_path)
+
+# Load car image
+img = cv2.imread("car_plate.jpg")
+
+# Load cascade classifier
 plate_cascade = cv2.CascadeClassifier(xml_path)
+
 print("Image loaded:", img is not None)
 print("Cascade loaded:", not plate_cascade.empty())
+
 if img is not None and not plate_cascade.empty():
+
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
     plates = plate_cascade.detectMultiScale(
         gray, scaleFactor=1.1, minNeighbors=4
-    ) 
+    )
+
     result = img.copy()
+
     for (x, y, w, h) in plates:
         roi = result[y:y+h, x:x+w]
-        result[y:y+h, x:x+w] = cv2.GaussianBlur(roi, (51, 51), 0)
+        result[y:y+h, x:x+w] = cv2.GaussianBlur(
+            roi, (51, 51), 0
+        )
+
     print("Total number plates detected:", len(plates))
+
     plt.figure(figsize=(10, 6))
     plt.imshow(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))
-    plt.title("Number Plate Detection")
+    plt.title("Number Plate Detection and Blurring")
     plt.axis("off")
     plt.show()
+
+else:
+    print("Please check the image path and XML file.")
 ```
 
 ## Output:
